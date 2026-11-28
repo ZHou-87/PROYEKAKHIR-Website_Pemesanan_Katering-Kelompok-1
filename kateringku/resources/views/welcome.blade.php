@@ -190,10 +190,19 @@
                                 <span class="text-base font-bold text-stone-900 tabular-nums">
                                     Rp {{ number_format($menu->price, 0, ',', '.') }}
                                 </span>
-                                <a href="{{ url('/catalog') }}" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-orange-600 hover:bg-orange-700 text-white shadow-sm transition-all duration-200 active:scale-95">
-                                    <i class="bi bi-cart-plus"></i>
-                                    <span>Pesan Sekarang</span>
-                                </a>
+                                @guest
+                                    <a href="{{ route('login') }}" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-orange-600 hover:bg-orange-700 text-white shadow-sm transition-all duration-200 active:scale-95">
+                                        <i class="bi bi-cart-plus"></i>
+                                        <span>Pesan Sekarang</span>
+                                    </a>
+                                @endguest
+                                @role('customer')
+                                    <a href="{{ route('customer.orders.create') }}?menu_id={{ $menu->id }}" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-orange-600 hover:bg-orange-700 text-white shadow-sm transition-all duration-200 active:scale-95">
+                                        <i class="bi bi-cart-plus"></i>
+                                        <span>Pesan Sekarang</span>
+                                    </a>
+                                @endrole
+                                {{-- admin/owner: tidak ada tombol Pesan --}}
                             </div>
                         </div>
                     </div>

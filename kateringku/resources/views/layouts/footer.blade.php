@@ -18,22 +18,135 @@
                 </div>
             </div>
 
-            <!-- Kolom 2: Navigasi & Info Ongkir -->
+            <!-- Kolom 2: Navigasi sesuai role -->
             <div class="space-y-4">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-stone-900">Navigasi &amp; Info Ongkir</h3>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-stone-900">Navigasi</h3>
                 <ul class="space-y-2.5 text-sm">
-                    <li>
-                        <a href="{{ url('/') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
-                            <i class="bi bi-chevron-right text-xs"></i>
-                            <span>Beranda</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ url('/catalog') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
-                            <i class="bi bi-chevron-right text-xs"></i>
-                            <span>Katalog Menu</span>
-                        </a>
-                    </li>
+                    @guest
+                        <li>
+                            <a href="{{ url('/') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Beranda</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('/catalog') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Katalog Menu</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('login') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Login</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('register') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Daftar</span>
+                            </a>
+                        </li>
+                    @endguest
+
+                    @role('customer')
+                        <li>
+                            <a href="{{ url('/customer/dashboard') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Dashboard Saya</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('/catalog') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Katalog Menu</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('/customer/orders') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Riwayat Pesanan</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('profile.edit') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Profil</span>
+                            </a>
+                        </li>
+                    @endrole
+
+                    @role('admin')
+                        <li>
+                            <a href="{{ url('/admin/dashboard') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Dashboard Admin</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('/menus') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Kelola Menu</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('/admin/orders') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Kelola Pesanan</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('/admin/customers') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Data Customer</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('profile.edit') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Profil</span>
+                            </a>
+                        </li>
+                    @endrole
+
+                    @role('owner')
+                        <li>
+                            <a href="{{ url('/owner/dashboard') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Dashboard Owner</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('/menus') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Kelola Menu</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('/admin/orders') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Kelola Pesanan</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('/owner/reports') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Laporan Pemasukan</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('/owner/users') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Kelola User</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('profile.edit') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <i class="bi bi-chevron-right text-xs"></i>
+                                <span>Profil</span>
+                            </a>
+                        </li>
+                    @endrole
                 </ul>
                 <div class="rounded-xl bg-[#FAF8F5] border border-stone-200/80 p-3.5 text-xs text-stone-600 space-y-1.5 leading-relaxed">
                     <p class="font-semibold text-stone-800 flex items-center gap-1.5">

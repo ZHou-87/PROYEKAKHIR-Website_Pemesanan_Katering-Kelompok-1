@@ -120,10 +120,19 @@
                                             </span>
                                         </div>
 
-                                        <a href="{{ route('catalog.order', $menu) }}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold bg-orange-600 hover:bg-orange-700 active:scale-95 text-white shadow-sm transition-all duration-200">
-                                            <i class="bi bi-cart-plus"></i>
-                                            <span>Pesan</span>
-                                        </a>
+                                        @guest
+                                            <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold bg-orange-600 hover:bg-orange-700 active:scale-95 text-white shadow-sm transition-all duration-200">
+                                                <i class="bi bi-cart-plus"></i>
+                                                <span>Pesan</span>
+                                            </a>
+                                        @endguest
+                                        @role('customer')
+                                            <a href="{{ route('catalog.order', $menu) }}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold bg-orange-600 hover:bg-orange-700 active:scale-95 text-white shadow-sm transition-all duration-200">
+                                                <i class="bi bi-cart-plus"></i>
+                                                <span>Pesan</span>
+                                            </a>
+                                        @endrole
+                                        {{-- admin/owner: tidak ada tombol Pesan --}}
                                     </div>
                                 </div>
                             </div>

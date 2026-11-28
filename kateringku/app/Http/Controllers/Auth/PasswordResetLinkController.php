@@ -28,16 +28,23 @@ class PasswordResetLinkController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'email' => ['required', 'string', 'email'],
+        $request->merge([
+            'email' => Str::lower(trim((string) $request->input('email'))),
         ]);
 
-        $user = User::where('email', Str::lower($validated['email']))->first();
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'email'],
+        ], [
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+        ]);
+
+        $user = User::where('email', $validated['email'])->first();
 
         if (! $user) {
             return back()
                 ->withInput($request->only('email'))
-                ->withErrors(['email' => __('passwords.user')]);
+                ->withErrors(['email' => 'Email tersebut tidak ditemukan di sistem kami.']);
         }
 
         $token = Password::broker()->createToken($user);

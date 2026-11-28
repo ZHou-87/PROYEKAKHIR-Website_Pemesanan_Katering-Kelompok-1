@@ -22,7 +22,7 @@ class AuthController extends Controller
         ]);
 
         $user = User::with('roles')
-            ->where('email', Str::lower($credentials['email']))
+            ->where('email', Str::lower(trim($credentials['email'])))
             ->first();
 
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {

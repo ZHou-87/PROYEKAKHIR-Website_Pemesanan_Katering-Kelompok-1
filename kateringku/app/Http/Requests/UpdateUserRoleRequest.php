@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -14,7 +16,17 @@ class UpdateUserRoleRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()?->hasRole('owner') ?? false;
+        $authUser = $this->user();
+        if (! $authUser || ! $authUser->hasRole('owner')) {
+            return false;
+        }
+
+        $targetUser = $this->route('user');
+        if ($targetUser instanceof User) {
+            return Gate::forUser($authUser)->allows('update', $targetUser);
+        }
+
+        return true;
     }
 
     /**

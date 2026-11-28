@@ -44,28 +44,44 @@
         </div>
 
         <!-- Password -->
-        <div>
+        <div x-data="{ showPassword: false }">
             <label for="password" class="block text-sm font-semibold text-stone-700">Password</label>
-            <input id="password"
-                   type="password"
-                   name="password"
-                   required
-                   autocomplete="new-password"
-                   placeholder="Minimal 8 karakter"
-                   class="mt-1.5 min-h-[44px] block w-full rounded-xl border-stone-300 text-sm text-stone-900 shadow-sm focus:border-orange-600 focus:ring-orange-600 transition-colors" />
+            <div class="relative mt-1.5">
+                <input id="password"
+                       :type="showPassword ? 'text' : 'password'"
+                       name="password"
+                       required
+                       autocomplete="new-password"
+                       placeholder="Minimal 8 karakter"
+                       class="min-h-[44px] block w-full rounded-xl border-stone-300 pe-12 text-sm text-stone-900 shadow-sm focus:border-orange-600 focus:ring-orange-600 transition-colors" />
+                <button type="button"
+                        @click="showPassword = ! showPassword"
+                        class="absolute inset-y-0 right-0 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-stone-500 hover:text-stone-800 focus:outline-none"
+                        :aria-label="showPassword ? 'Sembunyikan password' : 'Lihat password'">
+                    <i class="bi text-base" :class="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+                </button>
+            </div>
             <x-input-error :messages="$errors->get('password')" class="mt-1.5" />
         </div>
 
         <!-- Confirm Password -->
-        <div>
+        <div x-data="{ showPasswordConfirm: false }">
             <label for="password_confirmation" class="block text-sm font-semibold text-stone-700">Konfirmasi Password</label>
-            <input id="password_confirmation"
-                   type="password"
-                   name="password_confirmation"
-                   required
-                   autocomplete="new-password"
-                   placeholder="Ulangi password"
-                   class="mt-1.5 min-h-[44px] block w-full rounded-xl border-stone-300 text-sm text-stone-900 shadow-sm focus:border-orange-600 focus:ring-orange-600 transition-colors" />
+            <div class="relative mt-1.5">
+                <input id="password_confirmation"
+                       :type="showPasswordConfirm ? 'text' : 'password'"
+                       name="password_confirmation"
+                       required
+                       autocomplete="new-password"
+                       placeholder="Ulangi password"
+                       class="min-h-[44px] block w-full rounded-xl border-stone-300 pe-12 text-sm text-stone-900 shadow-sm focus:border-orange-600 focus:ring-orange-600 transition-colors" />
+                <button type="button"
+                        @click="showPasswordConfirm = ! showPasswordConfirm"
+                        class="absolute inset-y-0 right-0 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-stone-500 hover:text-stone-800 focus:outline-none"
+                        :aria-label="showPasswordConfirm ? 'Sembunyikan konfirmasi password' : 'Lihat konfirmasi password'">
+                    <i class="bi text-base" :class="showPasswordConfirm ? 'bi-eye-slash' : 'bi-eye'"></i>
+                </button>
+            </div>
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-1.5" />
         </div>
 
@@ -76,7 +92,7 @@
 
         <p class="pt-3 text-center text-xs text-stone-600 border-t border-stone-200/80">
             Sudah punya akun?
-            <a href="{{ route('login') }}" class="font-semibold text-orange-600 hover:text-orange-700 hover:underline">
+            <a href="{{ route('login') }}" class="inline-flex items-center py-1 font-semibold text-orange-600 hover:text-orange-700 hover:underline">
                 Masuk di sini
             </a>
         </p>

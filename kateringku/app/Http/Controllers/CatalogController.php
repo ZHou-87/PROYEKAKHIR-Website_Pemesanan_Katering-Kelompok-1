@@ -11,6 +11,13 @@ class CatalogController extends Controller
 {
     public function index(Request $request): View
     {
+        // BFLA Guard: admin dan owner tidak boleh mengakses halaman katalog
+        abort_if(
+            $request->user()?->hasAnyRole(['admin', 'owner']),
+            403,
+            'Halaman katalog hanya untuk pengunjung dan customer.'
+        );
+
         $category = $request->query('category');
         $search = trim((string) $request->query('search', ''));
 
@@ -37,6 +44,9 @@ class CatalogController extends Controller
         return view('catalog.index', compact('menus', 'category', 'search', 'sort', 'direction'));
     }
 
+    /**
+     * Redirect ke halaman buat pesanan (hanya customer — dijaga di route middleware).
+     */
     public function order(Menu $menu): RedirectResponse
     {
         return redirect()->to('/customer/orders/create?menu_id=' . $menu->id);

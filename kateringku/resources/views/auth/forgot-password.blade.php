@@ -16,7 +16,9 @@
     </div>
 
     <!-- Session Status -->
-    <x-auth-session-status class="mb-4 text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 text-sm" :status="session('status')" />
+    @if (session('status') && ! session('success'))
+        <x-auth-session-status class="mb-4 text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 text-sm" :status="session('status')" />
+    @endif
 
     <form method="POST" action="{{ route('password.email') }}" class="space-y-4">
         @csrf
@@ -30,6 +32,7 @@
                    value="{{ old('email') }}"
                    required
                    autofocus
+                   autocomplete="email"
                    placeholder="nama@email.com"
                    class="mt-1.5 min-h-[44px] block w-full rounded-xl border-stone-300 text-sm text-stone-900 shadow-sm focus:border-orange-600 focus:ring-orange-600 transition-colors" />
             <x-input-error :messages="$errors->get('email')" class="mt-1.5" />
@@ -42,7 +45,7 @@
 
         <p class="pt-3 text-center text-xs text-stone-600 border-t border-stone-200/80">
             Ingat password Anda?
-            <a href="{{ route('login') }}" class="font-semibold text-orange-600 hover:text-orange-700 hover:underline">
+            <a href="{{ route('login') }}" class="inline-flex items-center py-1 font-semibold text-orange-600 hover:text-orange-700 hover:underline">
                 Kembali ke Login
             </a>
         </p>

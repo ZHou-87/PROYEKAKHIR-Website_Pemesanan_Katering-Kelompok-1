@@ -35,7 +35,10 @@
         </div>
 
         <div>
-            <label for="email" class="block text-sm font-semibold text-stone-700">Email (Read-Only)</label>
+            <label for="email" class="flex items-center gap-1.5 text-sm font-semibold text-stone-700">
+                <i class="bi bi-lock text-stone-400"></i>
+                <span>Email (Read-Only)</span>
+            </label>
             <input id="email"
                    type="email"
                    value="{{ $user->email }}"
@@ -46,7 +49,10 @@
         </div>
 
         <div>
-            <label for="role" class="block text-sm font-semibold text-stone-700">Role Akun (Read-Only)</label>
+            <label for="role" class="flex items-center gap-1.5 text-sm font-semibold text-stone-700">
+                <i class="bi bi-lock text-stone-400"></i>
+                <span>Role Akun (Read-Only)</span>
+            </label>
             <input id="role"
                    type="text"
                    value="{{ $roleLabel !== '' ? $roleLabel : 'Customer' }}"
@@ -55,8 +61,8 @@
                    class="mt-1.5 min-h-[44px] block w-full rounded-xl border-stone-200 bg-stone-100 text-sm text-stone-600 shadow-sm cursor-not-allowed" />
         </div>
 
-        <div class="flex items-center gap-4">
-            <button type="submit" class="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-600 focus:ring-offset-2 transition-all duration-200 active:scale-95">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+            <button type="submit" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-600 focus:ring-offset-2 transition-all duration-200 active:scale-95">
                 <i class="bi bi-check-lg"></i>
                 <span>Simpan Nama</span>
             </button>
@@ -66,8 +72,9 @@
                    x-show="show"
                    x-transition
                    x-init="setTimeout(() => show = false, 2500)"
-                   class="text-sm font-semibold text-emerald-700">
-                    Tersimpan.
+                   class="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700">
+                    <i class="bi bi-check-circle"></i>
+                    <span>Tersimpan.</span>
                 </p>
             @endif
         </div>

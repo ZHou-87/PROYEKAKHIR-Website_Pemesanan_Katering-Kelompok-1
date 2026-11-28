@@ -5,10 +5,12 @@ use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
 
-// Katalog Publik (Guest & Authenticated)
+// Katalog Publik (Guest & Customer ONLY — admin/owner diblokir di controller)
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
+
+// Redirect ke checkout — hanya untuk customer yang sudah login (BFLA guard)
 Route::get('/catalog/{menu}/order', [CatalogController::class, 'order'])
-    ->middleware('auth')
+    ->middleware(['auth', 'role:customer'])
     ->name('catalog.order');
 
 // Kelola Menu (Owner & Admin)
@@ -17,8 +19,8 @@ Route::middleware(['auth', 'can:kelola-menu'])->group(function () {
     Route::resource('menus', MenuController::class)->except(['show']);
 });
 
-// Transaksi Pesanan Customer (Authenticated)
-Route::middleware(['auth'])->prefix('customer')->name('customer.')->group(function () {
+// Transaksi Pesanan Customer — WAJIB role:customer (BFLA: admin/owner diblokir penuh)
+Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer.')->group(function () {
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create');
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');

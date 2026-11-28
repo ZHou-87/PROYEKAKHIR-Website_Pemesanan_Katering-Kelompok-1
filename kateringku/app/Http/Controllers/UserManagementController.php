@@ -72,12 +72,13 @@ class UserManagementController extends Controller
             'guard_name' => 'web',
         ]);
 
-        $user = User::create([
+        $user = new User([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'email_verified_at' => now(),
         ]);
+        $user->email_verified_at = now();
+        $user->save();
 
         $user->syncRoles([$validated['role']]);
 
