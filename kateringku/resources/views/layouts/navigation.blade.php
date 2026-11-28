@@ -11,24 +11,24 @@
     }
 
     $desktopLinkClass = fn (bool $active): string => $active
-        ? 'inline-flex items-center gap-1.5 px-1 pt-1 border-b-2 border-orange-700 text-sm font-semibold leading-5 text-stone-900 focus:outline-none transition duration-150 ease-in-out'
-        : 'inline-flex items-center gap-1.5 px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-stone-600 hover:text-stone-900 hover:border-stone-300 focus:outline-none transition duration-150 ease-in-out';
+        ? 'inline-flex items-center gap-1.5 px-1 pt-1 border-b-2 border-orange-600 text-sm font-semibold leading-5 text-stone-900 focus:outline-none transition-all duration-200'
+        : 'inline-flex items-center gap-1.5 px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-stone-600 hover:text-stone-900 hover:border-stone-300 focus:outline-none transition-all duration-200';
 
     $mobileLinkClass = fn (bool $active): string => $active
-        ? 'flex items-center gap-2.5 w-full ps-3 pe-4 py-2.5 border-l-4 border-orange-700 text-start text-sm font-semibold text-orange-800 bg-orange-50 focus:outline-none transition duration-150 ease-in-out'
-        : 'flex items-center gap-2.5 w-full ps-3 pe-4 py-2.5 border-l-4 border-transparent text-start text-sm font-medium text-stone-600 hover:text-stone-900 hover:bg-stone-50 hover:border-stone-300 focus:outline-none transition duration-150 ease-in-out';
+        ? 'min-h-[44px] flex items-center gap-3 w-full px-4 py-2.5 rounded-xl text-start text-sm font-semibold text-orange-700 bg-orange-50 border border-orange-200/80 focus:outline-none transition-all duration-200 active:scale-95'
+        : 'min-h-[44px] flex items-center gap-3 w-full px-4 py-2.5 rounded-xl text-start text-sm font-medium text-stone-700 hover:text-stone-900 hover:bg-stone-100 focus:outline-none transition-all duration-200 active:scale-95';
 @endphp
 
-<nav x-data="{ open: false }" class="bg-white border-b border-stone-200">
+<nav x-data="{ open: false }" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200/80 print:hidden">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ $brandUrl }}" class="inline-flex items-center gap-2 text-stone-900 hover:text-orange-700 transition">
-                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-orange-700 text-white">
-                            <i class="bi bi-shop text-base"></i>
+                    <a href="{{ $brandUrl }}" class="inline-flex items-center gap-2.5 text-stone-900 hover:text-orange-600 transition-colors duration-200">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-orange-600 text-white shadow-sm">
+                            <i class="bi bi-shop-window text-base"></i>
                         </span>
                         <span class="font-bold text-lg tracking-tight">{{ config('app.name', 'KateringKu') }}</span>
                     </a>
@@ -124,11 +124,11 @@
             <!-- Desktop Right Side -->
             <div class="hidden sm:flex sm:items-center sm:ms-6 gap-3">
                 @guest
-                    <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-stone-700 hover:text-stone-900 hover:bg-stone-100 transition">
+                    <a href="{{ route('login') }}" class="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:text-stone-900 hover:bg-stone-100 transition-all duration-200 active:scale-95">
                         <i class="bi bi-box-arrow-in-right"></i>
                         <span>Login</span>
                     </a>
-                    <a href="{{ route('register') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-orange-700 hover:bg-orange-800 text-white transition">
+                    <a href="{{ route('register') }}" class="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-orange-600 hover:bg-orange-700 text-white shadow-sm transition-all duration-200 active:scale-95">
                         <i class="bi bi-person-plus"></i>
                         <span>Register</span>
                     </a>
@@ -137,8 +137,8 @@
                 @auth
                     <x-dropdown align="right" width="48">
                         <x-slot name="trigger">
-                            <button type="button" class="inline-flex items-center gap-2 px-3 py-2 border border-stone-200 text-sm leading-4 font-medium rounded-lg text-stone-700 bg-white hover:text-stone-900 hover:bg-stone-50 focus:outline-none transition ease-in-out duration-150">
-                                <i class="bi bi-person-circle text-stone-500"></i>
+                            <button type="button" class="min-h-[40px] inline-flex items-center gap-2 px-3.5 py-2 border border-stone-200/80 text-sm leading-4 font-semibold rounded-xl text-stone-700 bg-white hover:text-stone-900 hover:bg-stone-50 focus:outline-none transition-all duration-200 active:scale-95">
+                                <i class="bi bi-person-circle text-orange-600"></i>
                                 <span>{{ Auth::user()->name }}</span>
                                 <i class="bi bi-chevron-down text-xs text-stone-400"></i>
                             </button>
@@ -164,9 +164,9 @@
                 @endauth
             </div>
 
-            <!-- Hamburger -->
+            <!-- Hamburger (Mobile Touch Target >= 44px) -->
             <div class="-me-2 flex items-center sm:hidden">
-                <button type="button" @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-stone-500 hover:text-stone-900 hover:bg-stone-100 focus:outline-none transition duration-150 ease-in-out" aria-label="Toggle Menu">
+                <button type="button" @click="open = ! open" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-stone-100 focus:outline-none transition-all duration-200 active:scale-95" aria-label="Toggle Menu">
                     <i class="bi bi-list text-2xl" x-show="!open"></i>
                     <i class="bi bi-x-lg text-xl" x-show="open" style="display: none;"></i>
                 </button>
@@ -174,128 +174,125 @@
         </div>
     </div>
 
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden border-t border-stone-200 bg-white">
-        <div class="pt-2 pb-3 space-y-1">
-            @guest
-                <a href="{{ url('/') }}" class="{{ $mobileLinkClass(request()->is('/')) }}">
-                    <i class="bi bi-house"></i>
-                    <span>Beranda</span>
-                </a>
-                <a href="{{ url('/catalog') }}" class="{{ $mobileLinkClass(request()->is('catalog*')) }}">
-                    <i class="bi bi-grid"></i>
-                    <span>Katalog</span>
-                </a>
-                <a href="{{ route('login') }}" class="{{ $mobileLinkClass(request()->routeIs('login')) }}">
+    <!-- Responsive Navigation Drawer -->
+    <div x-show="open"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 -translate-y-2"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 -translate-y-2"
+         style="display: none;"
+         class="sm:hidden border-t border-stone-200/80 bg-white px-4 py-3 space-y-1.5 shadow-md">
+        @guest
+            <a href="{{ url('/') }}" class="{{ $mobileLinkClass(request()->is('/')) }}">
+                <i class="bi bi-house text-base"></i>
+                <span>Beranda</span>
+            </a>
+            <a href="{{ url('/catalog') }}" class="{{ $mobileLinkClass(request()->is('catalog*')) }}">
+                <i class="bi bi-grid text-base"></i>
+                <span>Katalog</span>
+            </a>
+            <div class="pt-2 border-t border-stone-200/80 grid grid-cols-2 gap-2">
+                <a href="{{ route('login') }}" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold border border-stone-300 text-stone-800 hover:bg-stone-50 transition-all duration-200 active:scale-95">
                     <i class="bi bi-box-arrow-in-right"></i>
                     <span>Login</span>
                 </a>
-                <a href="{{ route('register') }}" class="{{ $mobileLinkClass(request()->routeIs('register')) }}">
+                <a href="{{ route('register') }}" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold bg-orange-600 hover:bg-orange-700 text-white transition-all duration-200 active:scale-95">
                     <i class="bi bi-person-plus"></i>
                     <span>Register</span>
                 </a>
-            @endguest
-
-            @auth
-                @role('customer')
-                    <a href="{{ url('/customer/dashboard') }}" class="{{ $mobileLinkClass(request()->is('customer/dashboard')) }}">
-                        <i class="bi bi-speedometer2"></i>
-                        <span>Dashboard</span>
-                    </a>
-                    <a href="{{ url('/catalog') }}" class="{{ $mobileLinkClass(request()->is('catalog*')) }}">
-                        <i class="bi bi-grid"></i>
-                        <span>Katalog</span>
-                    </a>
-                    <a href="{{ url('/customer/orders') }}" class="{{ $mobileLinkClass(request()->is('customer/orders*')) }}">
-                        <i class="bi bi-receipt"></i>
-                        <span>Riwayat Pesanan</span>
-                    </a>
-                @endrole
-
-                @role('admin')
-                    <a href="{{ url('/admin/dashboard') }}" class="{{ $mobileLinkClass(request()->is('admin/dashboard')) }}">
-                        <i class="bi bi-speedometer2"></i>
-                        <span>Dashboard</span>
-                    </a>
-                @endrole
-
-                @role('owner')
-                    <a href="{{ url('/owner/dashboard') }}" class="{{ $mobileLinkClass(request()->is('owner/dashboard')) }}">
-                        <i class="bi bi-speedometer2"></i>
-                        <span>Dashboard</span>
-                    </a>
-                @endrole
-
-                @can('kelola-menu')
-                    <a href="{{ url('/menus') }}" class="{{ $mobileLinkClass(request()->is('menus*')) }}">
-                        <i class="bi bi-journal-text"></i>
-                        <span>Kelola Menu</span>
-                    </a>
-                @endcan
-
-                @can('validasi-pesanan')
-                    <a href="{{ url('/admin/orders') }}" class="{{ $mobileLinkClass(request()->is('admin/orders*')) }}">
-                        <i class="bi bi-bag-check"></i>
-                        <span>Kelola Pesanan</span>
-                    </a>
-                @endcan
-
-                @role('admin')
-                    <a href="{{ url('/admin/customers') }}" class="{{ $mobileLinkClass(request()->is('admin/customers*')) }}">
-                        <i class="bi bi-people"></i>
-                        <span>Data Customer</span>
-                    </a>
-                @endrole
-
-                @role('owner')
-                    @can('lihat-laporan')
-                        <a href="{{ url('/owner/reports') }}" class="{{ $mobileLinkClass(request()->is('owner/reports*')) }}">
-                            <i class="bi bi-bar-chart-line"></i>
-                            <span>Laporan Pemasukan</span>
-                        </a>
-                    @endcan
-                    @can('kelola-user')
-                        <a href="{{ url('/owner/users') }}" class="{{ $mobileLinkClass(request()->is('owner/users*')) }}">
-                            <i class="bi bi-person-gear"></i>
-                            <span>Kelola User</span>
-                        </a>
-                    @endcan
-                @endrole
-
-                <a href="{{ url('/profile') }}" class="{{ $mobileLinkClass(request()->is('profile*')) }}">
-                    <i class="bi bi-person"></i>
-                    <span>Profil</span>
-                </a>
-            @endauth
-        </div>
+            </div>
+        @endguest
 
         @auth
-            <!-- Responsive Settings Options -->
-            <div class="pt-4 pb-2 border-t border-stone-200">
-                <div class="px-4">
-                    <div class="font-medium text-base text-stone-900">{{ Auth::user()->name }}</div>
-                    <div class="font-medium text-sm text-stone-500">{{ Auth::user()->email }}</div>
-                </div>
+            @role('customer')
+                <a href="{{ url('/customer/dashboard') }}" class="{{ $mobileLinkClass(request()->is('customer/dashboard')) }}">
+                    <i class="bi bi-speedometer2 text-base"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url('/catalog') }}" class="{{ $mobileLinkClass(request()->is('catalog*')) }}">
+                    <i class="bi bi-grid text-base"></i>
+                    <span>Katalog</span>
+                </a>
+                <a href="{{ url('/customer/orders') }}" class="{{ $mobileLinkClass(request()->is('customer/orders*')) }}">
+                    <i class="bi bi-receipt text-base"></i>
+                    <span>Riwayat Pesanan</span>
+                </a>
+            @endrole
 
-                <div class="mt-3 space-y-1">
-                    <a href="{{ url('/profile') }}" class="{{ $mobileLinkClass(request()->is('profile*')) }}">
-                        <i class="bi bi-person"></i>
-                        <span>Profil</span>
+            @role('admin')
+                <a href="{{ url('/admin/dashboard') }}" class="{{ $mobileLinkClass(request()->is('admin/dashboard')) }}">
+                    <i class="bi bi-speedometer2 text-base"></i>
+                    <span>Dashboard</span>
+                </a>
+            @endrole
+
+            @role('owner')
+                <a href="{{ url('/owner/dashboard') }}" class="{{ $mobileLinkClass(request()->is('owner/dashboard')) }}">
+                    <i class="bi bi-speedometer2 text-base"></i>
+                    <span>Dashboard</span>
+                </a>
+            @endrole
+
+            @can('kelola-menu')
+                <a href="{{ url('/menus') }}" class="{{ $mobileLinkClass(request()->is('menus*')) }}">
+                    <i class="bi bi-journal-text text-base"></i>
+                    <span>Kelola Menu</span>
+                </a>
+            @endcan
+
+            @can('validasi-pesanan')
+                <a href="{{ url('/admin/orders') }}" class="{{ $mobileLinkClass(request()->is('admin/orders*')) }}">
+                    <i class="bi bi-bag-check text-base"></i>
+                    <span>Kelola Pesanan</span>
+                </a>
+            @endcan
+
+            @role('admin')
+                <a href="{{ url('/admin/customers') }}" class="{{ $mobileLinkClass(request()->is('admin/customers*')) }}">
+                    <i class="bi bi-people text-base"></i>
+                    <span>Data Customer</span>
+                </a>
+            @endrole
+
+            @role('owner')
+                @can('lihat-laporan')
+                    <a href="{{ url('/owner/reports') }}" class="{{ $mobileLinkClass(request()->is('owner/reports*')) }}">
+                        <i class="bi bi-bar-chart-line text-base"></i>
+                        <span>Laporan Pemasukan</span>
                     </a>
+                @endcan
+                @can('kelola-user')
+                    <a href="{{ url('/owner/users') }}" class="{{ $mobileLinkClass(request()->is('owner/users*')) }}">
+                        <i class="bi bi-person-gear text-base"></i>
+                        <span>Kelola User</span>
+                    </a>
+                @endcan
+            @endrole
 
-                    <!-- Authentication -->
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-
-                        <a href="{{ route('logout') }}"
-                                class="flex items-center gap-2.5 w-full ps-3 pe-4 py-2.5 border-l-4 border-transparent text-start text-sm font-medium text-stone-600 hover:text-stone-900 hover:bg-stone-50 hover:border-stone-300 focus:outline-none transition duration-150 ease-in-out"
-                                onclick="event.preventDefault();
-                                            this.closest('form').submit();">
-                            <i class="bi bi-box-arrow-right"></i>
-                            <span>Keluar</span>
-                        </a>
-                    </form>
+            <!-- Responsive Settings Options -->
+            <div class="pt-3 mt-2 border-t border-stone-200/80 space-y-1.5">
+                <div class="px-3 py-1">
+                    <div class="font-semibold text-sm text-stone-900">{{ Auth::user()->name }}</div>
+                    <div class="text-xs text-stone-500">{{ Auth::user()->email }}</div>
                 </div>
+
+                <a href="{{ url('/profile') }}" class="{{ $mobileLinkClass(request()->is('profile*')) }}">
+                    <i class="bi bi-person text-base"></i>
+                    <span>Profil</span>
+                </a>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <a href="{{ route('logout') }}"
+                            class="min-h-[44px] flex items-center gap-3 w-full px-4 py-2.5 rounded-xl text-start text-sm font-medium text-red-600 hover:bg-red-50 focus:outline-none transition-all duration-200 active:scale-95"
+                            onclick="event.preventDefault();
+                                        this.closest('form').submit();">
+                        <i class="bi bi-box-arrow-right text-base"></i>
+                        <span>Keluar</span>
+                    </a>
+                </form>
             </div>
         @endauth
     </div>
