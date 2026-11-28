@@ -16,18 +16,9 @@ class StoreOrderRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $items = collect($this->input('items', []))
-            ->filter(fn ($item) => isset($item['menu_id'], $item['quantity']) && (int) $item['quantity'] > 0)
-            ->values()
-            ->all();
-
-        $merge = ['items' => $items];
-
         if ($this->input('delivery_method') === 'pickup') {
-            $merge['distance_km'] = 0;
+            $this->merge(['distance_km' => 0]);
         }
-
-        $this->merge($merge);
     }
 
     /**
@@ -44,7 +35,7 @@ class StoreOrderRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:1000'],
             'payment_method' => ['required', 'string', Rule::in(['transfer_bca', 'transfer_mandiri', 'qris', 'cash'])],
             'items' => ['required', 'array', 'min:1'],
-            'items.*.menu_id' => ['required', 'integer', 'exists:menus,id'],
+            'items.*.menu_id' => ['required', 'integer', 'distinct', 'exists:menus,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
         ];
     }
@@ -103,6 +94,8 @@ class StoreOrderRequest extends FormRequest
             'payment_method.required' => ':attribute wajib dipilih.',
             'items.required' => 'Pilih minimal satu menu untuk dipesan.',
             'items.min' => 'Pilih minimal satu menu untuk dipesan.',
+            'items.*.menu_id.required' => 'Pilih menu pada setiap baris pesanan.',
+            'items.*.menu_id.distinct' => 'Menu yang sama tidak boleh dipilih ganda.',
         ];
     }
 

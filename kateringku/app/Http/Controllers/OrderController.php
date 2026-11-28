@@ -36,13 +36,15 @@ class OrderController extends Controller
     {
         Gate::authorize('create', Order::class);
 
-        $menus = Menu::query()
-            ->where('is_active', true)
+        $menus = Menu::where('is_active', true)
             ->orderBy('category')
             ->orderBy('name')
-            ->get();
+            ->get(['id', 'name', 'category', 'price', 'min_order', 'image']);
 
-        $selectedMenuId = (int) $request->query('menu_id', 0);
+        $rawMenuId = $request->query('menu_id');
+        $selectedMenuId = ($rawMenuId !== null && $menus->contains('id', (int) $rawMenuId))
+            ? (int) $rawMenuId
+            : null;
 
         return view('orders.create', compact('menus', 'selectedMenuId'));
     }

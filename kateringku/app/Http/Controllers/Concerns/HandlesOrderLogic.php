@@ -11,15 +11,20 @@ use Illuminate\Support\Str;
 trait HandlesOrderLogic
 {
     /**
-     * Hitung ongkos kirim: pickup = 0, delivery = kelipatan 5 km ke atas * Rp 15.000.
+     * Hitung ongkos kirim:
+     * - pickup = 0
+     * - delivery <= 2 km = 0 (Gratis Ongkir)
+     * - delivery > 2 km = Rp 7.000 untuk 3 km pertama + Rp 2.000/km berikutnya (maks 40 km)
      */
     protected function calculateDeliveryFee(string $deliveryMethod, float $distanceKm): int
     {
-        if ($deliveryMethod === 'pickup') {
+        if ($deliveryMethod === 'pickup' || $distanceKm <= 2) {
             return 0;
         }
 
-        return (int) (ceil($distanceKm / 5) * 15000);
+        $billedKm = (int) ceil($distanceKm);
+
+        return 7000 + (($billedKm - 3) * 2000);
     }
 
     /**
