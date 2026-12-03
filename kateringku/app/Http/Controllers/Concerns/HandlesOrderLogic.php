@@ -116,7 +116,7 @@ trait HandlesOrderLogic
     {
         return [
             'pending' => ['cancelled'],
-            'waiting_validation' => ['processed', 'cancelled'],
+            'waiting_validation' => ['completed', 'processed', 'cancelled'],
             'processed' => ['completed', 'cancelled'],
             'completed' => [],
             'cancelled' => [],

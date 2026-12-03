@@ -27,6 +27,7 @@ class OrderResource extends JsonResource
             'payment_method' => $this->payment_method,
             'payment_expired_at' => $this->payment_expired_at?->toISOString(),
             'order_status' => $this->order_status,
+            'cancel_reason' => $this->cancel_reason,
             'user' => $this->whenLoaded('user', fn () => [
                 'id' => $this->user->id,
                 'name' => $this->user->name,

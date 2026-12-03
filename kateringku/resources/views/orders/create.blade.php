@@ -53,6 +53,7 @@
                                             <select
                                                 :name="'items[' + index + '][menu_id]'"
                                                 x-model="item.menu_id"
+                                                x-init="$nextTick(() => { $el.value = item.menu_id })"
                                                 @change="handleMenuChange(index)"
                                                 required
                                                 class="w-full min-h-[44px] px-3 py-2 text-sm font-medium border border-stone-300 rounded-xl bg-white focus:ring-orange-600 focus:border-orange-600"
@@ -150,11 +151,15 @@
                                     type="date"
                                     id="event_date"
                                     name="event_date"
-                                    min="{{ date('Y-m-d') }}"
-                                    value="{{ old('event_date', date('Y-m-d')) }}"
+                                    min="{{ now()->addDays(3)->format('Y-m-d') }}"
+                                    value="{{ old('event_date', now()->addDays(3)->format('Y-m-d')) }}"
                                     required
                                     class="w-full min-h-[44px] px-3.5 py-2 text-sm border border-stone-300 rounded-xl focus:ring-orange-600 focus:border-orange-600"
                                 >
+                                <p class="mt-1.5 text-xs font-medium text-amber-700 flex items-center gap-1">
+                                    <i class="bi bi-info-circle"></i>
+                                    <span>Catatan: Pemesanan katering wajib dilakukan minimal H-3 sebelum tanggal acara.</span>
+                                </p>
                             </div>
 
                             <div>
@@ -220,35 +225,36 @@
                                 id="distance_km"
                                 name="distance_km"
                                 step="0.1"
-                                min="0.1"
+                                :min="deliveryMethod === 'delivery' ? 0.1 : 0"
                                 max="40"
                                 x-model.number="distanceKm"
                                 :required="deliveryMethod === 'delivery'"
+                                :disabled="deliveryMethod !== 'delivery'"
                                 class="w-full min-h-[44px] px-3.5 py-2 text-sm border border-stone-300 rounded-xl tabular-nums focus:ring-orange-600 focus:border-orange-600"
                             >
                             <p class="mt-1 text-xs text-stone-500">Jarak 1–2 km gratis ongkir. Jarak &gt; 2 km: Rp 7.000 (3 km) + Rp 2.000 per km berikutnya (maks 40 km).</p>
                         </div>
 
-                        <div>
+                        <div x-show="deliveryMethod === 'delivery'">
                             <label for="delivery_address" class="block text-sm font-semibold text-stone-800 mb-1.5">Alamat Lengkap <span class="text-red-600">*</span></label>
                             <textarea
                                 id="delivery_address"
                                 name="delivery_address"
                                 rows="2"
-                                required
-                                placeholder="Wajib diisi meski memilih metode pickup (untuk data verifikasi pesanan)."
+                                :required="deliveryMethod === 'delivery'"
+                                placeholder="Masukkan alamat lengkap tujuan pengiriman..."
                                 class="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl focus:ring-orange-600 focus:border-orange-600"
                             >{{ old('delivery_address') }}</textarea>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label for="payment_method" class="block text-sm font-semibold text-stone-800 mb-1.5">Metode Pembayaran <span class="text-red-600">*</span></label>
+                                <label for="payment_method" class="block text-sm font-semibold text-stone-800 mb-1.5">Metode Pembayaran Digital <span class="text-red-600">*</span></label>
                                 <select id="payment_method" name="payment_method" required class="w-full min-h-[44px] px-3.5 py-2 text-sm border border-stone-300 rounded-xl focus:ring-orange-600 focus:border-orange-600">
+                                    <option value="qris" @selected(old('payment_method', 'qris') === 'qris')>QRIS</option>
                                     <option value="transfer_bca" @selected(old('payment_method') === 'transfer_bca')>Transfer Bank BCA</option>
                                     <option value="transfer_mandiri" @selected(old('payment_method') === 'transfer_mandiri')>Transfer Bank Mandiri</option>
-                                    <option value="qris" @selected(old('payment_method') === 'qris')>QRIS</option>
-                                    <option value="cash" @selected(old('payment_method') === 'cash')>Tunai (Bayar di Tempat)</option>
+                                    <option value="transfer_bri" @selected(old('payment_method') === 'transfer_bri')>Transfer Bank BRI</option>
                                 </select>
                             </div>
 
@@ -319,11 +325,23 @@
     </div>
 
     @push('scripts')
+        <div
+            id="checkout-bootstrap"
+            class="hidden"
+            data-menus="{{ json_encode($menus) }}"
+            data-old-items="{{ json_encode(old('items')) }}"
+            data-selected-menu-id="{{ json_encode($selectedMenuId) }}"
+            data-delivery-method="{{ old('delivery_method', 'delivery') }}"
+            data-distance-km="{{ (float) old('distance_km', 2) }}"
+        ></div>
         <script>
             function checkoutForm() {
-                const MENUS = @json($menus);
-                const OLD_ITEMS = @json(old('items'));
-                const SELECTED_MENU_ID = @json($selectedMenuId);
+                const bootstrap = document.getElementById('checkout-bootstrap');
+                const MENUS = JSON.parse(bootstrap?.dataset.menus || '[]');
+                const OLD_ITEMS = JSON.parse(bootstrap?.dataset.oldItems || 'null');
+                const SELECTED_MENU_ID = JSON.parse(bootstrap?.dataset.selectedMenuId || 'null');
+                const INITIAL_DELIVERY_METHOD = bootstrap?.dataset.deliveryMethod || 'delivery';
+                const INITIAL_DISTANCE_KM = Number(bootstrap?.dataset.distanceKm || 2);
 
                 let initialItems = [];
                 if (Array.isArray(OLD_ITEMS) && OLD_ITEMS.length > 0) {
@@ -343,8 +361,8 @@
                 return {
                     menus: MENUS,
                     orderItems: initialItems,
-                    deliveryMethod: @json(old('delivery_method', 'delivery')),
-                    distanceKm: @json((float) old('distance_km', 2)),
+                    deliveryMethod: INITIAL_DELIVERY_METHOD,
+                    distanceKm: INITIAL_DISTANCE_KM,
 
                     capitalize(text) {
                         if (!text) return '';

@@ -24,12 +24,12 @@
 - `orders`: `id`, `user_id`, `order_code`, `event_date` (date), `delivery_method` (`'delivery'` | `'pickup'`), `distance_km` (decimal), `delivery_fee` (decimal), `delivery_address` (text), `phone`, `notes` (nullable), `total_price` (decimal), `payment_method`, `payment_expired_at` (timestamp), `order_status`
 - `order_items`: `id`, `order_id`, `menu_id`, `quantity` (integer), `price_per_portion` (decimal)
 
-## 4. Aturan Bisnis KateringKu
+## 4. Aturan Bisnis KateringKu (FINAL)
 - **Kategori & Minimal Order:** `menus.category` hanya `'makanan'` dan `'minuman'`. Varian Tumpeng (Versi 1, 2, 3) masuk kategori `'makanan'` dengan `min_order = 1`. Nasi Kotak & Minuman memiliki `min_order = 10`.
-- **Alur Checkout Single-Item + Tambah Menu:** Saat customer klik pesan pada satu menu dari Katalog atau Beranda, halaman checkout HANYA menampilkan **1 item menu yang dipilih tersebut** (jangan tampilkan semua daftar menu sekaligus), dilengkapi tombol interaktif **"+ Tambah Menu Lain"** jika customer ingin menambahkan menu lain ke dalam pesanan yang sama.
-- **Pengiriman & Skema Ongkir:** `delivery_address` SELALU WAJIB diisi (`required`) meski memilih `'pickup'`. Jika `'pickup'`, `distance_km = 0` dan `delivery_fee = 0`. Jika `'delivery'`, jarak maksimal `40` km dengan perhitungan:
-  - Jarak `1` sampai `2` km (`$distance_km <= 2`): **GRATIS (`Rp 0`)**.
-  - Jarak di atas `2` km hingga `40` km: dibulatkan ke atas per kilometer (`$billedKm = (int) ceil($distance_km)`), mulai dari **Rp 7.000 pada km ke-3** dan bertambah **Rp 2.000 setiap kilometer berikutnya**: `$delivery_fee = 7000 + (($billedKm - 3) * 2000)` (Contoh: 3 km = Rp 7.000, 4 km = Rp 9.000, 5 km = Rp 11.000, dst. hingga maksimal 40 km).
-  - `total_price = subtotal_items + delivery_fee`.
-- **5 Nilai Baku `order_status`:** `'pending'`, `'waiting_validation'`, `'processed'`, `'completed'`, `'cancelled'`.
-- **Pembayaran:** Tanpa upload screenshot. Halaman pembayaran menampilkan countdown timer 10 menit di pojok atas (`payment_expired_at`), tombol **Bayar** (`-> 'waiting_validation'`), dan tombol **Batalkan** (`-> 'cancelled'`). Jika waktu 10 menit habis dan belum dibayar, status otomatis menjadi `'cancelled'` (wajib divalidasi di backend controller).
+- **Tanggal Acara Minimal H-3:** Customer hanya dapat memilih `event_date` paling cepat **3 hari dari tanggal pemesanan** (`after_or_equal: today + 3 days`). Hari ini hingga 2 hari ke depan tidak dapat dipilih.
+- **Alur Checkout Single-Item + Tambah Menu Bebas:** Halaman checkout hanya memuat 1 item menu yang dipilih dari katalog, dilengkapi tombol **"+ Tambah Menu Lain"** dengan dropdown pilihan bebas.
+- **Pengiriman & Skema Ongkir:**
+  - Jika `'pickup'` (Ambil di Tempat): kolom input alamat dan jarak disembunyikan di form (tidak wajib diisi customer, otomatis diisi `'Ambil di Tempat (Dapur KateringKu)'` di backend), `distance_km = 0`, dan `delivery_fee = 0`.
+  - Jika `'delivery'`: `delivery_address` wajib diisi, jarak maksimal `40` km. Jarak `1–2` km **GRATIS (`Rp 0`)**; jarak `> 2` km dibulatkan ke atas per km (`$billedKm = (int) ceil($distance_km)`) mulai **Rp 7.000 pada km ke-3** dan bertambah **Rp 2.000/km** hingga 40 km.
+- **Metode Pembayaran Digital Saja:** Tidak menerima bayar di tempat (COD/tunai). Hanya menerima pembayaran digital (**QRIS**, **Transfer Bank BCA**, **Transfer Bank Mandiri**, **Transfer Bank BRI**). Halaman pembayaran menampilkan QR Code (untuk QRIS) atau Nomor Rekening + tombol salin (untuk Transfer Bank) beserta countdown timer 10 menit.
+- **5 Nilai Baku `order_status` & Validasi 1 Tahap Admin:** Nilai status tetap `'pending'`, `'waiting_validation'`, `'processed'`, `'completed'`, `'cancelled'`. Setelah customer membayar (`-> 'waiting_validation'`), Admin cukup melakukan **1 kali aksi** yakni **Tandai Selesai** (`-> 'completed'`) atau **Batalkan** (`-> 'cancelled'`). Customer dapat mencetak struk pesanan setelah status minimal `'waiting_validation'` (sudah dibayar) dengan label kondisi pesanan yang menyesuaikan status terkini.

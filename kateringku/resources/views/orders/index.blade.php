@@ -68,15 +68,32 @@
                         </div>
                     </div>
 
-                    @if (in_array($order->order_status, ['pending', 'waiting_validation'], true))
-                        <div class="flex flex-col sm:flex-row sm:justify-end gap-2.5 pt-3 border-t border-stone-100">
-                            @if ($order->order_status === 'pending')
-                                <a href="{{ route('customer.orders.pay', $order) }}" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold bg-orange-600 hover:bg-orange-700 active:scale-95 text-white shadow-sm transition-all duration-200">
-                                    <i class="bi bi-check2-circle"></i>
-                                    <span>Halaman Pembayaran</span>
-                                </a>
-                            @endif
+                    @if ($order->order_status === 'cancelled' && filled($order->cancel_reason))
+                        <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3.5 text-sm">
+                            <div class="font-semibold flex items-center gap-1.5">
+                                <i class="bi bi-exclamation-circle-fill text-rose-600"></i>
+                                <span>Alasan Pembatalan dari Admin:</span>
+                            </div>
+                            <p class="mt-1 text-rose-700">{{ $order->cancel_reason }}</p>
+                        </div>
+                    @endif
 
+                    <div class="flex flex-col sm:flex-row sm:justify-end gap-2.5 pt-3 border-t border-stone-100">
+                        @if (in_array($order->order_status, ['waiting_validation', 'processed', 'completed'], true))
+                            <a href="{{ route('customer.orders.show', $order) }}" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-stone-300 bg-white text-stone-800 hover:border-orange-600 hover:text-orange-700 active:scale-95 transition-all duration-200">
+                                <i class="bi bi-printer"></i>
+                                <span>Detail &amp; Cetak Struk</span>
+                            </a>
+                        @endif
+
+                        @if ($order->order_status === 'pending')
+                            <a href="{{ route('customer.orders.pay', $order) }}" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold bg-orange-600 hover:bg-orange-700 active:scale-95 text-white shadow-sm transition-all duration-200">
+                                <i class="bi bi-check2-circle"></i>
+                                <span>Halaman Pembayaran</span>
+                            </a>
+                        @endif
+
+                        @if (in_array($order->order_status, ['pending', 'waiting_validation'], true))
                             <form method="POST" action="{{ route('customer.orders.cancel', $order) }}" onsubmit="return confirm('Batalkan pesanan {{ $order->order_code }}?')">
                                 @csrf
                                 <button type="submit" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-red-200 text-red-700 hover:bg-red-50 active:scale-95 transition-all duration-200">
@@ -84,8 +101,8 @@
                                     <span>Batalkan</span>
                                 </button>
                             </form>
-                        </div>
-                    @endif
+                        @endif
+                    </div>
                 </div>
             @empty
                 <div class="bg-white border border-stone-200/80 rounded-2xl p-10 text-center shadow-sm">

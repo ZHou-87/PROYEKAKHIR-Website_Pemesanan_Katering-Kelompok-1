@@ -24,9 +24,18 @@
         </div>
     </x-slot>
 
+    @php
+        $bankDetails = [
+            'transfer_bca' => ['bank' => 'Bank BCA', 'number' => '8290-4412-90', 'holder' => 'KateringKu Indonesia'],
+            'transfer_mandiri' => ['bank' => 'Bank Mandiri', 'number' => '142-00-1982736-4', 'holder' => 'KateringKu Indonesia'],
+            'transfer_bri' => ['bank' => 'Bank BRI', 'number' => '0028-01-004921-50-3', 'holder' => 'KateringKu Indonesia'],
+        ];
+        $selectedBank = $bankDetails[$order->payment_method] ?? null;
+    @endphp
+
     <div class="bg-[#FAF8F5] min-h-screen">
         <div class="max-w-4xl mx-auto py-6 sm:py-8 px-4 sm:px-6 lg:px-8 space-y-6">
-            <div class="bg-white border border-stone-200/80 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+            <div class="bg-white border border-stone-200/80 rounded-2xl p-5 sm:p-6 shadow-sm space-y-6">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
                     <div>
                         <div class="text-xs text-stone-500">Kode Pesanan</div>
@@ -41,6 +50,73 @@
                         Status: {{ ucfirst(str_replace('_', ' ', $order->order_status)) }}
                     </span>
                 </div>
+
+                <!-- Kotak Instruksi Pembayaran Otomatis (QRIS / Rekening Bank) -->
+                @if ($order->payment_method === 'qris')
+                    <div class="rounded-2xl border border-orange-200/80 bg-orange-50/40 p-5 sm:p-6 flex flex-col items-center text-center space-y-3">
+                        <div class="inline-flex items-center gap-2 text-sm font-bold text-stone-900">
+                            <i class="bi bi-qr-code-scan text-orange-600 text-lg"></i>
+                            <span>Scan QRIS untuk Membayar</span>
+                        </div>
+
+                        <div class="p-4 bg-white border border-stone-200 rounded-2xl shadow-sm">
+                            <svg class="w-44 h-44 text-stone-900" viewBox="0 0 100 100" fill="currentColor" aria-label="QR Code Pembayaran KateringKu">
+                                <rect x="4" y="4" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+                                <rect x="11" y="11" width="14" height="14" rx="1"/>
+                                <rect x="68" y="4" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+                                <rect x="75" y="11" width="14" height="14" rx="1"/>
+                                <rect x="4" y="68" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+                                <rect x="11" y="75" width="14" height="14" rx="1"/>
+                                <rect x="40" y="6" width="6" height="6"/><rect x="52" y="6" width="6" height="6"/>
+                                <rect x="46" y="14" width="6" height="6"/><rect x="40" y="22" width="6" height="6"/><rect x="54" y="22" width="6" height="6"/>
+                                <rect x="6" y="40" width="6" height="6"/><rect x="18" y="40" width="6" height="6"/><rect x="30" y="40" width="6" height="6"/>
+                                <rect x="42" y="38" width="16" height="16" rx="2"/>
+                                <rect x="46" y="42" width="8" height="8" fill="white"/>
+                                <rect x="64" y="40" width="6" height="6"/><rect x="76" y="40" width="6" height="6"/><rect x="88" y="40" width="6" height="6"/>
+                                <rect x="12" y="50" width="6" height="6"/><rect x="24" y="52" width="6" height="6"/>
+                                <rect x="68" y="52" width="6" height="6"/><rect x="82" y="50" width="6" height="6"/>
+                                <rect x="40" y="64" width="6" height="6"/><rect x="52" y="64" width="6" height="6"/><rect x="64" y="64" width="6" height="6"/>
+                                <rect x="46" y="74" width="6" height="6"/><rect x="58" y="74" width="6" height="6"/><rect x="74" y="74" width="10" height="10"/>
+                                <rect x="40" y="86" width="8" height="8"/><rect x="56" y="86" width="6" height="6"/><rect x="68" y="88" width="6" height="6"/><rect x="86" y="86" width="8" height="8"/>
+                            </svg>
+                        </div>
+
+                        <div class="space-y-1">
+                            <p class="text-sm font-bold text-stone-900">KateringKu Official</p>
+                            <p class="text-xs text-stone-500">Total Nominal Pembayaran:</p>
+                            <p class="text-xl font-bold text-orange-700 tabular-nums">Rp {{ number_format((float) $order->total_price, 0, ',', '.') }}</p>
+                        </div>
+                    </div>
+                @elseif ($selectedBank)
+                    <div class="rounded-2xl border border-orange-200/80 bg-orange-50/40 p-5 sm:p-6 space-y-3" x-data="{ copied: false }">
+                        <div class="flex items-center gap-2 text-sm font-bold text-stone-900">
+                            <i class="bi bi-bank text-orange-600 text-lg"></i>
+                            <span>Instruksi Transfer {{ $selectedBank['bank'] }}</span>
+                        </div>
+
+                        <div class="bg-white border border-stone-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div>
+                                <span class="block text-xs text-stone-500">Nomor Rekening Tujuan</span>
+                                <span class="text-lg font-bold text-stone-900 tabular-nums tracking-wide">{{ $selectedBank['number'] }}</span>
+                                <span class="block text-xs text-stone-600 mt-0.5">a.n. <strong>{{ $selectedBank['holder'] }}</strong></span>
+                            </div>
+
+                            <button
+                                type="button"
+                                @click="navigator.clipboard.writeText('{{ $selectedBank['number'] }}'); copied = true; setTimeout(() => copied = false, 2500)"
+                                class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-stone-300 bg-white text-stone-800 hover:border-orange-600 hover:text-orange-700 active:scale-95 transition-all duration-200"
+                            >
+                                <i class="bi" :class="copied ? 'bi-check2 text-emerald-600' : 'bi-clipboard'"></i>
+                                <span x-text="copied ? 'Nomor Rekening Tersalin!' : 'Salin No. Rekening'"></span>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs text-stone-600 pt-1">
+                            <span>Nominal Transfer:</span>
+                            <span class="text-base font-bold text-orange-700 tabular-nums">Rp {{ number_format((float) $order->total_price, 0, ',', '.') }}</span>
+                        </div>
+                    </div>
+                @endif
 
                 <!-- Rincian Item -->
                 <div>
@@ -65,7 +141,7 @@
                     <div class="flex justify-between gap-3 text-stone-600">
                         <span>Metode Pengiriman</span>
                         <span class="font-medium text-stone-900 text-right">
-                            {{ $order->delivery_method === 'pickup' ? 'Pickup (Ambil di Tempat)' : 'Delivery (' . number_format((float) $order->distance_km, 1) . ' km)' }}
+                            {{ $order->delivery_method === 'pickup' ? 'Ambil di Tempat (Dapur KateringKu)' : 'Delivery (' . number_format((float) $order->distance_km, 1) . ' km)' }}
                         </span>
                     </div>
                     <div class="flex justify-between gap-3 text-stone-600">
@@ -106,10 +182,16 @@
                         </form>
                     </div>
                 @else
-                    <div class="flex justify-end">
+                    <div class="flex justify-end gap-2.5">
+                        @if (in_array($order->order_status, ['waiting_validation', 'processed', 'completed'], true))
+                            <a href="{{ route('customer.orders.show', $order) }}" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-orange-600 text-white hover:bg-orange-700 active:scale-95 transition-all duration-200">
+                                <i class="bi bi-printer"></i>
+                                <span>Lihat &amp; Cetak Struk</span>
+                            </a>
+                        @endif
                         <a href="{{ route('customer.orders.index') }}" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-stone-900 text-white hover:bg-stone-800 active:scale-95 transition-all duration-200">
                             <i class="bi bi-receipt"></i>
-                            <span>Lihat Riwayat Pesanan</span>
+                            <span>Riwayat Pesanan</span>
                         </a>
                     </div>
                 @endif

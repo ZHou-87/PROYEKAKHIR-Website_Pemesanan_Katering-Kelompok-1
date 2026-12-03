@@ -25,6 +25,7 @@ class Order extends Model
         'payment_method',
         'payment_expired_at',
         'order_status',
+        'cancel_reason',
     ];
 
     protected function casts(): array

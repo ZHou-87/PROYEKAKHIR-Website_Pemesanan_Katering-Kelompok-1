@@ -35,7 +35,12 @@ class CatalogController extends Controller
             )
             ->when(
                 $search !== '',
-                fn ($query) => $query->whereRaw('LOWER(name) LIKE ?', ['%' . mb_strtolower($search) . '%'])
+                function ($query) use ($search) {
+                    $keyword = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+
+                    return $query->where(fn ($q) => $q->where('name', 'ILIKE', $keyword . '%')
+                        ->orWhere('name', 'ILIKE', '% ' . $keyword . '%'));
+                }
             )
             ->orderBy($sort, $direction)
             ->paginate(10)

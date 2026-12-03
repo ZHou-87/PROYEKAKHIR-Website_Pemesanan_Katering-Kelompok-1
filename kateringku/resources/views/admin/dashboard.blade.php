@@ -18,7 +18,7 @@
         </div>
     </x-slot>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8" x-data="cancelOrderModal()">
         <!-- Kartu KPI Operasional -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="bg-white border border-stone-200/80 shadow-sm rounded-2xl p-6 flex items-center justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
@@ -82,6 +82,7 @@
                                 <th class="px-6 py-3.5 text-left font-semibold">Tanggal Acara</th>
                                 <th class="px-6 py-3.5 text-right font-semibold">Total</th>
                                 <th class="px-6 py-3.5 text-left font-semibold">Status</th>
+                                <th class="px-6 py-3.5 text-right font-semibold">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-stone-200/80 bg-white">
@@ -99,6 +100,32 @@
                                             <span>{{ $order->order_status }}</span>
                                         </span>
                                     </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right">
+                                        @if (in_array($order->order_status, ['waiting_validation', 'processed'], true))
+                                            <div class="inline-flex items-center gap-2">
+                                                <form method="POST" action="{{ route('admin.orders.update-status', $order) }}">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <input type="hidden" name="order_status" value="completed">
+                                                    <button type="submit" class="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white transition-all duration-200">
+                                                        <i class="bi bi-bag-check"></i>
+                                                        <span>Tandai Selesai</span>
+                                                    </button>
+                                                </form>
+                                                <button
+                                                    type="button"
+                                                    data-action="{{ route('admin.orders.update-status', $order) }}"
+                                                    data-code="{{ $order->order_code }}"
+                                                    data-customer="{{ $order->user?->name ?? '-' }}"
+                                                    @click="openCancelModal($el)"
+                                                    class="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold border border-red-200 text-red-700 hover:bg-red-50 active:scale-95 transition-all duration-200"
+                                                >
+                                                    <i class="bi bi-x-circle"></i>
+                                                    <span>Batalkan</span>
+                                                </button>
+                                            </div>
+                                        @endif
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -106,5 +133,7 @@
                 </div>
             @endif
         </div>
+
+        @include('orders._cancel-modal')
     </div>
 </x-app-layout>

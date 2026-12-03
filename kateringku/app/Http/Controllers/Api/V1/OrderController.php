@@ -108,12 +108,18 @@ class OrderController extends Controller
 
     public function updateStatus(Request $request, Order $order): OrderResource|JsonResponse
     {
+        Gate::authorize('validasi-pesanan');
         Gate::authorize('validate', $order);
 
         $this->expireIfOverdue($order);
 
         $validated = $request->validate([
             'order_status' => ['required', 'string', Rule::in(['processed', 'completed', 'cancelled'])],
+            'cancel_reason' => ['required_if:order_status,cancelled', 'nullable', 'string', 'min:5', 'max:500'],
+        ], [
+            'cancel_reason.required_if' => 'Alasan pembatalan wajib diisi.',
+            'cancel_reason.min' => 'Alasan pembatalan minimal 5 karakter.',
+            'cancel_reason.max' => 'Alasan pembatalan maksimal 500 karakter.',
         ]);
 
         $nextStatus = $validated['order_status'];
@@ -125,7 +131,11 @@ class OrderController extends Controller
             ], 422);
         }
 
-        $order->update(['order_status' => $nextStatus]);
+        $order->order_status = $nextStatus;
+        if ($nextStatus === 'cancelled') {
+            $order->cancel_reason = $validated['cancel_reason'];
+        }
+        $order->save();
         $order->load(['user', 'items.menu']);
 
         return new OrderResource($order);

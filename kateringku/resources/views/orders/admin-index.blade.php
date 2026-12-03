@@ -6,7 +6,7 @@
         </div>
     </x-slot>
 
-    <div class="bg-[#FAF8F5] min-h-screen">
+    <div class="bg-[#FAF8F5] min-h-screen" x-data="cancelOrderModal()">
         <div class="max-w-7xl mx-auto py-6 sm:py-8 px-4 sm:px-6 lg:px-8 space-y-6">
             <!-- Filter Status -->
             <form method="GET" action="{{ route('admin.orders.index') }}" class="bg-white border border-stone-200/80 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center gap-3">
@@ -76,42 +76,54 @@
                             </div>
                         </div>
 
-                        <!-- Aksi Validasi -->
-                        @if (in_array($order->order_status, ['pending', 'waiting_validation', 'processed'], true))
+                        @if ($order->order_status === 'cancelled' && filled($order->cancel_reason))
+                            <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3.5 text-sm">
+                                <div class="font-semibold flex items-center gap-1.5">
+                                    <i class="bi bi-exclamation-circle-fill text-rose-600"></i>
+                                    <span>Alasan Pembatalan:</span>
+                                </div>
+                                <p class="mt-1 text-rose-700">{{ $order->cancel_reason }}</p>
+                            </div>
+                        @endif
+
+                        <!-- Aksi Validasi 1 Tahap -->
+                        @if (in_array($order->order_status, ['waiting_validation', 'processed'], true))
                             <div class="flex flex-col sm:flex-row sm:justify-end gap-2.5 pt-3 border-t border-stone-100">
-                                @if ($order->order_status === 'waiting_validation')
-                                    <form method="POST" action="{{ route('admin.orders.update-status', $order) }}">
-                                        @csrf
-                                        @method('PATCH')
-                                        <input type="hidden" name="order_status" value="processed">
-                                        <button type="submit" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold bg-indigo-700 hover:bg-indigo-800 active:scale-95 text-white shadow-sm transition-all duration-200">
-                                            <i class="bi bi-check2-circle"></i>
-                                            <span>Validasi &amp; Proses</span>
-                                        </button>
-                                    </form>
-                                @endif
-
-                                @if ($order->order_status === 'processed')
-                                    <form method="POST" action="{{ route('admin.orders.update-status', $order) }}">
-                                        @csrf
-                                        @method('PATCH')
-                                        <input type="hidden" name="order_status" value="completed">
-                                        <button type="submit" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white shadow-sm transition-all duration-200">
-                                            <i class="bi bi-bag-check"></i>
-                                            <span>Tandai Selesai</span>
-                                        </button>
-                                    </form>
-                                @endif
-
-                                <form method="POST" action="{{ route('admin.orders.update-status', $order) }}" onsubmit="return confirm('Batalkan pesanan {{ $order->order_code }}?')">
+                                <form method="POST" action="{{ route('admin.orders.update-status', $order) }}">
                                     @csrf
                                     @method('PATCH')
-                                    <input type="hidden" name="order_status" value="cancelled">
-                                    <button type="submit" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-red-200 text-red-700 hover:bg-red-50 active:scale-95 transition-all duration-200">
-                                        <i class="bi bi-x-circle"></i>
-                                        <span>Batalkan</span>
+                                    <input type="hidden" name="order_status" value="completed">
+                                    <button type="submit" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white shadow-sm transition-all duration-200">
+                                        <i class="bi bi-bag-check"></i>
+                                        <span>Tandai Selesai</span>
                                     </button>
                                 </form>
+
+                                <button
+                                    type="button"
+                                    data-action="{{ route('admin.orders.update-status', $order) }}"
+                                    data-code="{{ $order->order_code }}"
+                                    data-customer="{{ $order->user?->name ?? '-' }}"
+                                    @click="openCancelModal($el)"
+                                    class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-red-200 text-red-700 hover:bg-red-50 active:scale-95 transition-all duration-200"
+                                >
+                                    <i class="bi bi-x-circle"></i>
+                                    <span>Batalkan</span>
+                                </button>
+                            </div>
+                        @elseif ($order->order_status === 'pending')
+                            <div class="flex flex-col sm:flex-row sm:justify-end gap-2.5 pt-3 border-t border-stone-100">
+                                <button
+                                    type="button"
+                                    data-action="{{ route('admin.orders.update-status', $order) }}"
+                                    data-code="{{ $order->order_code }}"
+                                    data-customer="{{ $order->user?->name ?? '-' }}"
+                                    @click="openCancelModal($el)"
+                                    class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-red-200 text-red-700 hover:bg-red-50 active:scale-95 transition-all duration-200"
+                                >
+                                    <i class="bi bi-x-circle"></i>
+                                    <span>Batalkan</span>
+                                </button>
                             </div>
                         @endif
                     </div>
@@ -126,5 +138,7 @@
                 {{ $orders->links() }}
             </div>
         </div>
+
+        @include('orders._cancel-modal')
     </div>
 </x-app-layout>

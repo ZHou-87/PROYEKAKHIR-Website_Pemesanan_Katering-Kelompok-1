@@ -60,6 +60,16 @@ class OrderController extends Controller
             ->with('success', 'Pesanan berhasil dibuat. Selesaikan pembayaran dalam 10 menit.');
     }
 
+    public function show(Order $order): View
+    {
+        Gate::authorize('view', $order);
+
+        $this->expireIfOverdue($order);
+        $order->load('items.menu');
+
+        return view('orders.show', compact('order'));
+    }
+
     public function pay(Order $order): View|RedirectResponse
     {
         Gate::authorize('pay', $order);
@@ -89,7 +99,7 @@ class OrderController extends Controller
         $order->update(['order_status' => 'waiting_validation']);
 
         return redirect()
-            ->route('customer.orders.index')
+            ->route('customer.orders.show', $order)
             ->with('success', 'Pembayaran berhasil dikonfirmasi dan sedang menunggu validasi admin.');
     }
 
@@ -136,12 +146,18 @@ class OrderController extends Controller
 
     public function updateStatus(Request $request, Order $order): RedirectResponse
     {
+        Gate::authorize('validasi-pesanan');
         Gate::authorize('validate', $order);
 
         $this->expireIfOverdue($order);
 
         $validated = $request->validate([
             'order_status' => ['required', 'string', Rule::in(['processed', 'completed', 'cancelled'])],
+            'cancel_reason' => ['required_if:order_status,cancelled', 'nullable', 'string', 'min:5', 'max:500'],
+        ], [
+            'cancel_reason.required_if' => 'Alasan pembatalan wajib diisi.',
+            'cancel_reason.min' => 'Alasan pembatalan minimal 5 karakter.',
+            'cancel_reason.max' => 'Alasan pembatalan maksimal 500 karakter.',
         ]);
 
         $nextStatus = $validated['order_status'];
@@ -153,7 +169,11 @@ class OrderController extends Controller
                 ->with('error', "Perubahan status dari {$order->order_status} ke {$nextStatus} tidak diizinkan.");
         }
 
-        $order->update(['order_status' => $nextStatus]);
+        $order->order_status = $nextStatus;
+        if ($nextStatus === 'cancelled') {
+            $order->cancel_reason = $validated['cancel_reason'];
+        }
+        $order->save();
 
         return redirect()
             ->back()

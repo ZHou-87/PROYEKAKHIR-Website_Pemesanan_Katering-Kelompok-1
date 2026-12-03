@@ -126,6 +126,15 @@
                                             <i class="bi {{ $badgeIcon }}"></i>
                                             <span>{{ $order->order_status }}</span>
                                         </span>
+                                        @if ($order->order_status === 'cancelled' && filled($order->cancel_reason))
+                                            <div class="mt-2 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3.5 text-xs whitespace-normal max-w-xs">
+                                                <div class="font-semibold flex items-center gap-1.5">
+                                                    <i class="bi bi-exclamation-circle-fill text-rose-600"></i>
+                                                    <span>Alasan Pembatalan dari Admin:</span>
+                                                </div>
+                                                <p class="mt-1 text-rose-700">{{ $order->cancel_reason }}</p>
+                                            </div>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach
