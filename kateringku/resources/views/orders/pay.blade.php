@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-                <h1 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">Pembayaran Pesanan {{ $order->order_code }}</h1>
+                <h1 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">Pembayaran Pesanan {{ $order->order_code }}</h1>
                 <p class="text-sm text-stone-600 mt-0.5">Selesaikan konfirmasi pembayaran sebelum batas waktu 10 menit berakhir.</p>
             </div>
 
@@ -158,7 +158,7 @@
                     </div>
                     <div class="flex justify-between gap-3 pt-2.5 border-t border-stone-200 text-base font-bold text-stone-900">
                         <span>Total Tagihan</span>
-                        <span class="text-lg text-orange-700 tabular-nums">Rp {{ number_format((float) $order->total_price, 0, ',', '.') }}</span>
+                        <span class="font-serif-editorial text-xl text-orange-700 tabular-nums">Rp {{ number_format((float) $order->total_price, 0, ',', '.') }}</span>
                     </div>
                 </div>
 

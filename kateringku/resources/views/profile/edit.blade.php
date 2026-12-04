@@ -10,7 +10,7 @@
                     <i class="bi bi-person-badge text-xl"></i>
                 </span>
                 <div>
-                    <h1 class="font-bold text-xl text-stone-900 leading-tight">
+                    <h1 class="font-serif-editorial font-bold text-2xl text-stone-900 leading-tight">
                         Profil Akun
                     </h1>
                     <p class="text-xs text-stone-500">Kelola nama tampilan dan keamanan password akun Anda.</p>

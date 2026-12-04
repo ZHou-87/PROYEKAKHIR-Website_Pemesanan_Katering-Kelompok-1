@@ -39,7 +39,7 @@ class AuthenticatedSessionController extends Controller
         }
 
         if ($user->hasRole('customer')) {
-            return redirect()->intended('/customer/dashboard');
+            return redirect()->intended(route('home', absolute: false));
         }
 
         return redirect()->intended(route('dashboard', absolute: false));

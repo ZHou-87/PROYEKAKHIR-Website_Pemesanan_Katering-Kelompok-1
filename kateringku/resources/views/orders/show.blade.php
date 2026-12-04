@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="print:hidden flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-                <h1 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">Detail Pesanan {{ $order->order_code }}</h1>
+                <h1 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">Detail Pesanan {{ $order->order_code }}</h1>
                 <p class="text-sm text-stone-600 mt-0.5">Informasi lengkap pesanan dan struk pembayaran KateringKu.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">

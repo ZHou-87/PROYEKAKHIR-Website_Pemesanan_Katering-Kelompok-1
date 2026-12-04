@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-                <h1 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">Riwayat Pesanan Saya</h1>
+                <h1 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">Riwayat Pesanan Saya</h1>
                 <p class="text-sm text-stone-600 mt-0.5">Pantau status pembayaran dan progres pesanan katering Anda.</p>
             </div>
             <a href="{{ route('customer.orders.create') }}" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-orange-600 hover:bg-orange-700 active:scale-95 text-white shadow-sm transition-all duration-200 self-start sm:self-auto">

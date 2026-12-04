@@ -25,7 +25,7 @@
                        :type="showCurrent ? 'text' : 'password'"
                        required
                        autocomplete="current-password"
-                       class="min-h-[44px] block w-full rounded-xl border-stone-300 pe-12 text-sm text-stone-900 shadow-sm focus:border-orange-600 focus:ring-orange-600 transition-colors" />
+                       class="min-h-[44px] block w-full rounded-xl border-stone-300 bg-stone-50/50 focus:bg-white pe-12 text-sm text-stone-900 shadow-sm focus:border-orange-600 focus:ring-4 focus:ring-orange-600/10 transition-all" />
                 <button type="button"
                         @click="showCurrent = ! showCurrent"
                         class="absolute inset-y-0 right-0 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-stone-500 hover:text-stone-800 focus:outline-none"

@@ -6,7 +6,7 @@
         } elseif (auth()->user()->hasRole('admin')) {
             $brandUrl = url('/admin/dashboard');
         } elseif (auth()->user()->hasRole('customer')) {
-            $brandUrl = url('/customer/dashboard');
+            $brandUrl = url('/');
         }
     }
 @endphp
@@ -97,9 +97,9 @@
 
                         @role('customer')
                             <li>
-                                <a href="{{ url('/customer/dashboard') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
+                                <a href="{{ url('/') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
                                     <i class="bi bi-chevron-right text-xs"></i>
-                                    <span>Dashboard Saya</span>
+                                    <span>Beranda</span>
                                 </a>
                             </li>
                             <li>
@@ -111,7 +111,7 @@
                             <li>
                                 <a href="{{ url('/customer/orders') }}" class="inline-flex items-center gap-2 text-stone-600 hover:text-orange-600 transition-colors duration-200">
                                     <i class="bi bi-chevron-right text-xs"></i>
-                                    <span>Riwayat Pesanan</span>
+                                    <span>Pesanan Saya</span>
                                 </a>
                             </li>
                             <li>

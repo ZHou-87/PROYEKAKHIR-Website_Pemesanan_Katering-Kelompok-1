@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" fill="none">
+  <rect width="600" height="450" fill="#F7EFE5"/>
+  <circle cx="300" cy="225" r="128" fill="#FFFFFF" stroke="#E5D6C5" stroke-width="4"/>
+  <circle cx="300" cy="225" r="96" fill="#FAF8F5" stroke="#EFE4D7" stroke-width="2"/>
+  <path d="M250 242 C250 210, 350 210, 350 242 Z" fill="#EA580C" fill-opacity="0.88"/>
+  <ellipse cx="300" cy="242" rx="56" ry="12" fill="#9A3412"/>
+  <circle cx="300" cy="204" r="8" fill="#F59E0B"/>
+  <text x="300" y="390" text-anchor="middle" font-family="Georgia, serif" font-size="18" font-weight="600" fill="#78350F">KateringKu</text>
+</svg>

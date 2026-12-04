@@ -11,32 +11,11 @@ use Illuminate\View\View;
 class DashboardController extends Controller
 {
     /**
-     * Dashboard ringkasan pesanan untuk role customer.
+     * Halaman utama untuk role customer (menyatu dengan Beranda).
      */
     public function customer(Request $request): View
     {
-        $user = $request->user();
-
-        $statusCounts = Order::query()
-            ->where('user_id', $user->id)
-            ->selectRaw('order_status, COUNT(*) as total')
-            ->groupBy('order_status')
-            ->pluck('total', 'order_status');
-
-        $counts = [
-            'pending' => (int) ($statusCounts['pending'] ?? 0),
-            'waiting_validation' => (int) ($statusCounts['waiting_validation'] ?? 0),
-            'processed' => (int) ($statusCounts['processed'] ?? 0),
-            'completed' => (int) ($statusCounts['completed'] ?? 0),
-        ];
-
-        $recentOrders = Order::with('orderItems.menu')
-            ->where('user_id', $user->id)
-            ->latest()
-            ->take(5)
-            ->get();
-
-        return view('customer.dashboard', compact('counts', 'recentOrders'));
+        return view('welcome', HomeController::buildShowcaseData($request->user()));
     }
 
     /**

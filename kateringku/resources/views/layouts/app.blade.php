@@ -7,24 +7,37 @@
 
         <title>{{ config('app.name', 'KateringKu') }}</title>
 
-        <!-- Google Fonts: Plus Jakarta Sans -->
+        <!-- Google Fonts: Fraunces (Editorial Serif) & Plus Jakarta Sans -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
         <!-- Bootstrap Icons -->
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+        <style>
+            .font-serif-editorial {
+                font-family: 'Fraunces', Georgia, serif;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .reveal-item {
+                    opacity: 1 !important;
+                    transform: none !important;
+                    transition: none !important;
+                }
+            }
+        </style>
     </head>
-    <body class="antialiased bg-[#FAF8F5] text-stone-900" style="font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;">
+    <body class="antialiased bg-[#FAF8F5] text-stone-900 overflow-x-hidden" style="font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;">
         <div class="min-h-screen flex flex-col bg-[#FAF8F5]">
             @include('layouts.navigation')
 
             <!-- Page Heading -->
             @isset($header)
-                <header class="bg-white border-b border-stone-200/80">
+                <header class="print:hidden bg-white border-b border-stone-200/80">
                     <div class="max-w-7xl mx-auto py-5 px-4 sm:px-6 lg:px-8">
                         {{ $header }}
                     </div>
@@ -33,7 +46,7 @@
 
             <!-- Flash Alerts (Dismissible with Alpine.js) -->
             @if (session('success') || session('error'))
-                <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-2">
+                <div class="print:hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-2">
                     @if (session('success'))
                         <div x-data="{ show: true }"
                              x-show="show"
@@ -51,7 +64,7 @@
                                 </span>
                                 <span class="font-medium">{{ session('success') }}</span>
                             </div>
-                            <button type="button" @click="show = false" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-all duration-200 active:scale-95 focus:outline-none" aria-label="Tutup">
+                            <button type="button" @click="show = false" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-all duration-200 active:scale-[0.97] focus:outline-none" aria-label="Tutup">
                                 <i class="bi bi-x-lg"></i>
                             </button>
                         </div>
@@ -74,7 +87,7 @@
                                 </span>
                                 <span class="font-medium">{{ session('error') }}</span>
                             </div>
-                            <button type="button" @click="show = false" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-all duration-200 active:scale-95 focus:outline-none" aria-label="Tutup">
+                            <button type="button" @click="show = false" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-all duration-200 active:scale-[0.97] focus:outline-none" aria-label="Tutup">
                                 <i class="bi bi-x-lg"></i>
                             </button>
                         </div>
@@ -92,6 +105,32 @@
 
             @include('layouts.footer')
         </div>
+
+        <script>
+            function scrollReveal(delay = 0) {
+                return {
+                    shown: false,
+                    delay,
+                    init() {
+                        if (!('IntersectionObserver' in window)) {
+                            this.shown = true;
+                            return;
+                        }
+                        const observer = new IntersectionObserver((entries) => {
+                            entries.forEach((entry) => {
+                                if (entry.isIntersecting) {
+                                    setTimeout(() => {
+                                        this.shown = true;
+                                    }, this.delay);
+                                    observer.unobserve(entry.target);
+                                }
+                            });
+                        }, { threshold: 0.08 });
+                        observer.observe(this.$el);
+                    },
+                };
+            }
+        </script>
 
         @stack('scripts')
     </body>

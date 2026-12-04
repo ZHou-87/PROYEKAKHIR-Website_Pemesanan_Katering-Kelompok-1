@@ -6,7 +6,7 @@
         } elseif (auth()->user()->hasRole('admin')) {
             $brandUrl = url('/admin/dashboard');
         } elseif (auth()->user()->hasRole('customer')) {
-            $brandUrl = url('/customer/dashboard');
+            $brandUrl = url('/');
         }
     }
 
@@ -19,7 +19,10 @@
         : 'min-h-[44px] flex items-center gap-3 w-full px-4 py-2.5 rounded-xl text-start text-sm font-medium text-stone-700 hover:text-stone-900 hover:bg-stone-100 focus:outline-none transition-all duration-200 active:scale-95';
 @endphp
 
-<nav x-data="{ open: false }" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200/80 print:hidden">
+<nav x-data="{ open: false, scrolled: false }"
+     @scroll.window="scrolled = window.scrollY > 12"
+     :class="scrolled ? 'shadow-md shadow-stone-900/5 bg-[#FAF8F5]/95' : 'bg-[#FAF8F5]/85'"
+     class="sticky top-0 z-40 backdrop-blur-md border-b border-stone-200/80 transition-all duration-200 print:hidden">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
@@ -30,7 +33,7 @@
                         <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-orange-600 text-white shadow-sm">
                             <i class="bi bi-shop-window text-base"></i>
                         </span>
-                        <span class="font-bold text-lg tracking-tight">{{ config('app.name', 'KateringKu') }}</span>
+                        <span class="font-serif-editorial font-bold text-lg tracking-tight">{{ config('app.name', 'KateringKu') }}</span>
                     </a>
                 </div>
 
@@ -49,17 +52,17 @@
 
                     @auth
                         @role('customer')
-                            <a href="{{ url('/customer/dashboard') }}" class="{{ $desktopLinkClass(request()->is('customer/dashboard')) }}">
-                                <i class="bi bi-speedometer2"></i>
-                                <span>Dashboard</span>
+                            <a href="{{ url('/') }}" class="{{ $desktopLinkClass(request()->is('/') || request()->is('customer/dashboard')) }}">
+                                <i class="bi bi-house"></i>
+                                <span>Beranda</span>
                             </a>
                             <a href="{{ url('/catalog') }}" class="{{ $desktopLinkClass(request()->is('catalog*')) }}">
                                 <i class="bi bi-grid"></i>
-                                <span>Katalog</span>
+                                <span>Katalog Menu</span>
                             </a>
                             <a href="{{ url('/customer/orders') }}" class="{{ $desktopLinkClass(request()->is('customer/orders*')) }}">
                                 <i class="bi bi-receipt"></i>
-                                <span>Riwayat Pesanan</span>
+                                <span>Pesanan Saya</span>
                             </a>
                         @endrole
 
@@ -207,17 +210,17 @@
 
         @auth
             @role('customer')
-                <a href="{{ url('/customer/dashboard') }}" class="{{ $mobileLinkClass(request()->is('customer/dashboard')) }}">
-                    <i class="bi bi-speedometer2 text-base"></i>
-                    <span>Dashboard</span>
+                <a href="{{ url('/') }}" class="{{ $mobileLinkClass(request()->is('/') || request()->is('customer/dashboard')) }}">
+                    <i class="bi bi-house text-base"></i>
+                    <span>Beranda</span>
                 </a>
                 <a href="{{ url('/catalog') }}" class="{{ $mobileLinkClass(request()->is('catalog*')) }}">
                     <i class="bi bi-grid text-base"></i>
-                    <span>Katalog</span>
+                    <span>Katalog Menu</span>
                 </a>
                 <a href="{{ url('/customer/orders') }}" class="{{ $mobileLinkClass(request()->is('customer/orders*')) }}">
                     <i class="bi bi-receipt text-base"></i>
-                    <span>Riwayat Pesanan</span>
+                    <span>Pesanan Saya</span>
                 </a>
             @endrole
 

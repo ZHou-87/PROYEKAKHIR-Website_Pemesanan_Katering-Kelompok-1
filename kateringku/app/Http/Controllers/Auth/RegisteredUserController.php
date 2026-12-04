@@ -68,6 +68,6 @@ class RegisteredUserController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect('/customer/dashboard');
+        return redirect()->route('home');
     }
 }

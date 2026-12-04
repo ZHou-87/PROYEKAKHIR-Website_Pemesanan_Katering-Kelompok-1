@@ -30,7 +30,7 @@
                    required
                    autofocus
                    autocomplete="name"
-                   class="mt-1.5 min-h-[44px] block w-full rounded-xl border-stone-300 text-sm text-stone-900 shadow-sm focus:border-orange-600 focus:ring-orange-600 transition-colors" />
+                   class="mt-1.5 min-h-[44px] block w-full rounded-xl border-stone-300 bg-stone-50/50 focus:bg-white text-sm text-stone-900 shadow-sm focus:border-orange-600 focus:ring-4 focus:ring-orange-600/10 transition-all" />
             <x-input-error class="mt-1.5" :messages="$errors->get('name')" />
         </div>
 
